@@ -1,0 +1,7 @@
+{
+    "basic_discount": 5,
+    "premium_discount": 10,
+    "data_file": "memberships.pkl",
+    "csv_file": "memberships.csv",
+    "timeout": 1
+}

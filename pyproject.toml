@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "sports-club-system"
+version = "1.0.0"
+description = "Консольна система управління спортивним клубом"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+[tool.setuptools]
+py-modules = ["main", "OOP_6_updated"]

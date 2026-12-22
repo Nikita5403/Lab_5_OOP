@@ -97,67 +97,49 @@ class Membership:
 
         print("[EXIT] Контекст завершено, ресурси звільнено.")
         return False
-
-
 class BasicMembership(Membership):
     @property
     def membership_type(self):
         return MembershipType.BASIC
-
     def calculate_final_price(self):
         return self.price
-
     def get_info(self):
         return f"[BASIC] {super().get_info()} | Послуги: тренажерна зала"
-
-
 class PremiumMembership(Membership):
     def _validate_duration(self, value):
         super()._validate_duration(value)
         if value < 30:
             raise ValueError("Преміум-абонемент має тривати щонайменше 30 днів.")
-
     @property
     def membership_type(self):
         return MembershipType.PREMIUM
-
     def calculate_final_price(self):
         return self.price * 1.3
-
     def get_info(self):
         return (
             f"[PREMIUM] {super().get_info()} | "
             f"Послуги: тренажерна зала, басейн, сауна"
         )
-
-
 class MembershipDiscount:
     def __init__(self, basic_discount=5, premium_discount=10):
         self.basic_discount = basic_discount
         self.premium_discount = premium_discount
         self.calls_count = 0
         self.history = []
-
     def __call__(self, membership):
         self.calls_count += 1
-
         if membership.membership_type == MembershipType.BASIC:
             discount = self.basic_discount
         else:
             discount = self.premium_discount
-
         final_price = membership.calculate_final_price() * (1 - discount / 100)
-
         self.history.append({
             "type": membership.membership_type.value,
             "original_price": membership.calculate_final_price(),
             "discount": discount,
             "final_price": final_price
         })
-
         return final_price
-
-
 class ActiveMembershipIterator:
     def __init__(self, memberships):
         self.memberships = [
@@ -165,19 +147,14 @@ class ActiveMembershipIterator:
             if item.status == MembershipStatus.ACTIVE
         ]
         self.index = 0
-
     def __iter__(self):
         return self
-
     def __next__(self):
         if self.index >= len(self.memberships):
             raise StopIteration
-
         membership = self.memberships[self.index]
         self.index += 1
         return membership
-
-
 class MembershipManager:
     def __init__(self, config=None):
         self._memberships = []
@@ -186,11 +163,9 @@ class MembershipManager:
             self._config.get("basic_discount", 5),
             self._config.get("premium_discount", 10)
         )
-
     def add_membership(self, membership):
         if not isinstance(membership, Membership):
             raise TypeError("Можна додавати лише об'єкти Membership.")
-
         self._memberships.append(membership)
         print(f"Додано: {membership.membership_type.value}")
 
@@ -198,19 +173,16 @@ class MembershipManager:
         print("\n--- СПИСОК АБОНЕМЕНТІВ ---")
         for membership in self:
             print(membership.get_info())
-
     def __iter__(self):
         return iter(sorted(
             self._memberships,
             key=lambda item: item.calculate_final_price()
         ))
-
     def __len__(self):
         return len(self._memberships)
 
     def calculate_discount(self, membership):
         return self._discount(membership)
-
     @property
     def discount(self):
         return self._discount
@@ -230,64 +202,51 @@ class MembershipManager:
     def load_config(filename="config.json"):
         with open(filename, "r", encoding="utf-8") as file:
             config = json.load(file)
-
         print("[JSON] Налаштування успішно завантажено.")
         return config
-
     # PICKLE: збереження всієї системи
     def save_state(self, filename=None):
         filename = filename or self._config.get(
             "data_file", "memberships.pkl"
         )
-
         with open(filename, "wb") as file:
             pickle.dump(self, file)
 
         print(f"[PICKLE] Стан системи збережено у {filename}.")
-
     # PICKLE: відновлення всієї системи
     @classmethod
     def load_state(cls, filename="memberships.pkl", config=None):
         if not os.path.exists(filename):
             print("[PICKLE] Файл не знайдено. Створено нову систему.")
             return cls(config)
-
         with open(filename, "rb") as file:
             manager = pickle.load(file)
-
         if not isinstance(manager, cls):
             raise TypeError("Файл містить неправильний тип об'єкта.")
-
         # Застосовуємо актуальні налаштування навіть до завантаженого об'єкта.
         # Це важливо, якщо відсотки знижок змінилися у config.json.
         manager._config = dict(config or getattr(manager, "_config", {}))
-
         if not hasattr(manager, "_discount"):
             manager._discount = MembershipDiscount()
-
         manager._discount.basic_discount = manager._config.get(
             "basic_discount", 5
         )
         manager._discount.premium_discount = manager._config.get(
             "premium_discount", 10
         )
-
         print(
             f"[PICKLE] Відновлено абонементів: {len(manager)}"
         )
         return manager
-
     # CSV: експорт даних у таблицю
     def export_to_csv(self, filename=None):
         filename = filename or self._config.get(
             "csv_file", "memberships.csv"
         )
-
         with open(
             filename, "w", newline="", encoding="utf-8-sig"
         ) as file:
             writer = csv.writer(file, delimiter=";")
-
             writer.writerow([
                 "Тип абонемента",
                 "Ціна",
@@ -295,7 +254,6 @@ class MembershipManager:
                 "Кінцева ціна",
                 "Статус"
             ])
-
             for membership in self._memberships:
                 writer.writerow([
                     membership.membership_type.value,
@@ -304,10 +262,7 @@ class MembershipManager:
                     round(membership.calculate_final_price(), 2),
                     membership.status.value
                 ])
-
         print(f"[CSV] Звіт успішно експортовано: {filename}")
-
-
 def read_membership(membership_class, title):
     while True:
         try:
@@ -320,13 +275,9 @@ def read_membership(membership_class, title):
             )
         except ValueError as error:
             print(f"Помилка введення: {error}. Спробуйте ще раз.")
-
-
 def main():
     global CONFIG
-
     print("=== СИСТЕМА УПРАВЛІННЯ СПОРТИВНИМ КЛУБОМ ===")
-
     # Завантаження JSON
     try:
         CONFIG = MembershipManager.load_config()
@@ -341,7 +292,6 @@ def main():
             "data_file": "memberships.pkl",
             "csv_file": "memberships.csv"
         }
-
     # Додаємо значення за замовчуванням для відсутніх ключів JSON.
     defaults = {
         "club_name": "Спортивний клуб",
@@ -354,10 +304,8 @@ def main():
     }
     defaults.update(CONFIG)
     CONFIG = defaults
-
     print(f"Клуб: {CONFIG['club_name']}")
     print(f"Розмір сторінки: {CONFIG['page_size']}")
-
     # Відновлення системи або створення нової
     manager = MembershipManager.load_state(
         CONFIG.get("data_file", "memberships.pkl"),
